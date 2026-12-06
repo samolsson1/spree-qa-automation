@@ -5,13 +5,13 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { stripVTControlCharacters as utanFärg } from 'node:util'; // tar bort färgkoderna i Playwrights felmeddelanden
 
 const torr = process.argv.includes('--torr');
 const { suites } = JSON.parse(readFileSync('test-results/resultat.json', 'utf8'));
 const körning = process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
   : '(lokal körning)';
-const utanFärg = (s) => s.replace(/\x1b\[[0-9;]*m/g, ''); // Playwrights felmeddelanden har färgkoder
 
 // 1. Samla varje test-ID: hur många körningar, hur många röda, och det första felet.
 const perId = new Map();
