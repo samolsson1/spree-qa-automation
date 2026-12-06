@@ -27,15 +27,16 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 
 ## Kundvagn (API)
 
-| ID     | Fall                                             | Risk | Teknik     | Status |
-| ------ | ------------------------------------------------ | ---- | ---------- | ------ |
-| API-07 | En ny kundvagn är tom och i USD                  | M    | Flöde      | ✅     |
-| API-08 | Två varor ger rätt total                         | H    | Flöde      | ✅     |
-| API-09 | Kundvagnen kan inte läsas utan sin token (403)   | H    | Åtkomst    | ✅     |
-| API-10 | En annan kunds token kan varken läsa eller ändra | H    | Åtkomst    | ✅     |
-| API-11 | Antal 0 eller negativt nekas                     | H    | Gränsvärde | 📋     |
-| API-12 | Fler än som finns i lager nekas                  | M    | Gränsvärde | 📋     |
-| API-13 | Ändra antal och ta bort en rad räknar om totalen | M    | Flöde      | 📋     |
+| ID     | Fall                                                  | Risk | Teknik     | Status |
+| ------ | ----------------------------------------------------- | ---- | ---------- | ------ |
+| API-07 | En ny kundvagn är tom och i USD                       | M    | Flöde      | ✅     |
+| API-08 | Två varor ger rätt total                              | H    | Flöde      | ✅     |
+| API-09 | Kundvagnen kan inte läsas utan sin token (403)        | H    | Åtkomst    | ✅     |
+| API-10 | En annan kunds token kan varken läsa eller ändra      | H    | Åtkomst    | ✅     |
+| API-11 | Antal 0 eller negativt nekas                          | H    | Gränsvärde | 📋     |
+| API-12 | Fler än som finns i lager nekas                       | M    | Gränsvärde | 📋     |
+| API-13 | Ändra antal och ta bort en rad räknar om totalen      | M    | Flöde      | 📋     |
+| API-14 | Admin-API:t lämnar inte ut data utan inloggning (401) | H    | Åtkomst    | 📋     |
 
 ## Sök (butiken)
 
@@ -64,7 +65,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | BUT-05 | En registrerad kund kan logga in               | H    | Flöde    | ✅     |
 | BUT-11 | Fel lösenord vid kundinloggning nekas          | M    | Negativt | ✅     |
 | BUT-12 | En e-post som redan finns kan inte registreras | M    | Negativt | 📋     |
-| BUT-13 | En utloggad besökare når inte kontosidan       | H    | Åtkomst  | 📋     |
+| BUT-13 | En utloggad besökare når inte orderhistoriken  | H    | Åtkomst  | ✅     |
 
 ## Admin
 
@@ -73,7 +74,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | UI-01 | Admin kan logga in                                 | H    | Flöde    | ✅     |
 | UI-02 | Fel lösenord nekas                                 | H    | Negativt | ✅     |
 | UI-03 | Övning: de fyra kontrolltyperna vid fel inloggning | L    | Övning   | ✅     |
-| UI-04 | En utloggad besökare når inte adminsidorna         | H    | Åtkomst  | 📋     |
+| UI-04 | En utloggad besökare når inte adminsidorna         | H    | Åtkomst  | ✅     |
 | UI-05 | En kund (inte admin) når inte adminsidorna         | H    | Åtkomst  | 📋     |
 
 ## Icke-funktionellt

@@ -62,14 +62,16 @@ The tests are split into three Playwright projects, one per layer. Each has its 
 | API-07–08 | API        | A new cart is empty, two items give the right total                          |
 | API-09–10 | API        | A missing cart token, or another customer's token, is refused                |
 | UI-01–02  | Admin      | Login works, a wrong password is refused                                     |
+| UI-04     | Admin      | A visitor who is not logged in is sent to the login page                     |
 | UI-03     | Admin      | Practice test of the four kinds of checks: visible, text, value and snapshot |
 | BUT-01    | Storefront | Search, add to cart, the cart shows the right price                          |
 | BUT-02    | Storefront | A full guest checkout, all the way to the order confirmation                 |
 | BUT-03–04 | Storefront | Register an account, mismatched passwords are refused                        |
 | BUT-05    | Storefront | A customer created via the API can log in                                    |
 | BUT-11    | Storefront | A wrong password is refused, and the customer stays logged out               |
+| BUT-13    | Storefront | A visitor who is not logged in cannot see the order history                  |
 
-19 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
+21 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
 
 ## 🛠️ Getting started
 
