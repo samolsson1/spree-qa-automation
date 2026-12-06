@@ -56,9 +56,11 @@ services:
       # medan databasen (i sin volym) fortfarande pekar på dem. Lärdom 2026-12-06: bilderna gav 404.
       - storage_data:/rails/storage
     ports:
+      # BIND_IP: 127.0.0.1 som standard (bara din dator). CI sätter 0.0.0.0, eftersom butikens container i Linux
+      # annars inte når Spree via media.spree.localhost. CI-maskinen raderas efter körningen.
       # Port 4000 på din dator, så den inte krockar med andra lokala tjänster på 3000. Bunden till 127.0.0.1:
       # bara din egen dator når den, inte andra på kontorets nätverk.
-      - '127.0.0.1:4000:3000'
+      - '${BIND_IP:-127.0.0.1}:4000:3000'
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:3000/up || exit 1']
       interval: 10s
@@ -70,7 +72,7 @@ services:
     image: axllent/mailpit:v1.29 # mejlfångare: tar emot all e-post och visar den i ett webbgränssnitt
     ports:
       # 8026 (inte 8025) så den inte krockar med en annan Mailpit. Bara din egen dator, inte nätverket.
-      - '127.0.0.1:8026:8025' # webbgränssnittet: http://localhost:8026
+      - '${BIND_IP:-127.0.0.1}:8026:8025' # webbgränssnittet: http://localhost:8026
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 'true' # tar emot utan inloggning (bara inne i compose-nätverket)
       MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
@@ -100,7 +102,7 @@ services:
       # Inne i containern: media.spree.localhost = din dator, där Spree lyssnar på port 4000.
       - media.spree.localhost:host-gateway
     ports:
-      - '127.0.0.1:3001:3001' # bara din egen dator
+      - '${BIND_IP:-127.0.0.1}:3001:3001' # bara din egen dator
     healthcheck:
       test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:3001/us/en || exit 1']
       interval: 10s

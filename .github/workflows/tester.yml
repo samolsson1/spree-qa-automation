@@ -1,0 +1,89 @@
+# Kör kontrollerna och alla tester automatiskt på GitHub.
+name: tester
+
+# NÄR arbetsflödet körs
+on:
+  push:
+    branches: [main] # vid varje uppladdning till main
+  pull_request: # vid varje pull request
+  workflow_dispatch: # och manuellt, med knappen "Run workflow" under fliken Actions
+
+# Minsta möjliga rättigheter: arbetsflödet får bara LÄSA koden.
+permissions:
+  contents: read
+
+# Laddas något upp igen medan en körning pågår: avbryt den gamla, den är ändå inaktuell.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Jobb 1: snabba kontroller (typkontroll, lint, formatering). Fail fast: besked inom en minut.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4 # hämtar koden till maskinen
+      - uses: actions/setup-node@v4 # installerar Node
+        with:
+          node-version: 24
+          cache: npm # sparar npm-paketen mellan körningar, så installationen går fortare
+      - run: npm ci # installerar exakt de versioner som står i package-lock.json
+      - run: npm run check
+
+  # Jobb 2: bygger hela miljön och kör alla tester. Körs bara om jobb 1 blev grönt.
+  tester:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Se docker-compose.yml: i Linux behöver portarna lyssna på alla adresser för att butikens container ska nå Spree.
+      # Okej här: maskinen raderas när körningen är klar.
+      BIND_IP: 0.0.0.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # Engångshemligheter: miljön finns bara under den här körningen, så vi slumpar fram nya värden varje gång.
+      # Inget sparas, inget kan läcka. add-mask gör att värdena döljs (***) om de skulle synas i loggen.
+      - name: Skapa engångshemligheter
+        run: |
+          SECRET_KEY_BASE=$(openssl rand -hex 64)
+          ADMIN_PASSWORD="Ci-$(openssl rand -hex 12)-Aa1!"
+          echo "::add-mask::$SECRET_KEY_BASE"
+          echo "::add-mask::$ADMIN_PASSWORD"
+          printf 'SECRET_KEY_BASE=%s\nADMIN_EMAIL=playwright@example.com\nADMIN_PASSWORD=%s\n' "$SECRET_KEY_BASE" "$ADMIN_PASSWORD" > docker/.env
+          printf 'ADMIN_EMAIL=playwright@example.com\nADMIN_PASSWORD=%s\n' "$ADMIN_PASSWORD" > .env
+
+      - name: Installera Chromium (bara den webbläsare testerna använder)
+        run: npx playwright install --with-deps chromium
+
+      - name: Bygg miljön från noll och bevisa den
+        run: npm run env:setup
+
+      - name: Kör testerna
+        run: npx playwright test
+
+      # Spara rapporten även när testerna faller (då behövs den mest). Laddas ned under körningens "Artifacts".
+      - name: Spara testrapporten
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-rapport
+          path: playwright-report/
+          retention-days: 14
+
+      # Vid fel: spara miljöns loggar, så att vi kan se vad som hände i Spree och butiken.
+      - name: Spara miljöns loggar vid fel
+        if: ${{ failure() }}
+        run: docker compose -f docker/docker-compose.yml logs --no-color > miljo-loggar.txt
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: miljo-loggar
+          path: miljo-loggar.txt
+          retention-days: 14
