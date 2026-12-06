@@ -1,6 +1,6 @@
 # Vår egen Spree-miljö, byggd steg för steg.
 # Steg 1: databasen. Steg 2: Spree (web). Steg 3: mejlfångaren (mailpit).
-# Hela uppsättningen från noll: kör setup.ps1 (se README i mappen).
+# Hela uppsättningen från noll: npm run env:setup (kör docker/setup.mjs, se README i mappen).
 
 name: spree-qa # projektnamn: blir början på namnen på containrar, nätverk och volymer
 
