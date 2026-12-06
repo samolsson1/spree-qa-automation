@@ -1,0 +1,85 @@
+# Formulär för en bugg som en MÄNNISKA hittar (buggar från nattkörningen skapas av scripts/buggar.mjs).
+# Det här är ingången till bugg-flödet: en bekräftad bugg blir ett test som visar felet.
+name: Bugg
+description: Något i butiken, admin eller API:t beter sig fel
+labels: [bug, manuell]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skriv så att någon annan kan återskapa felet utan att fråga dig. Påhittad testdata, aldrig riktiga personuppgifter.
+  - type: textarea
+    id: sammanfattning
+    attributes:
+      label: Sammanfattning
+      description: Vad är fel, i en eller två meningar?
+      placeholder: Kassan godkänner en order utan stad i leveransadressen.
+    validations:
+      required: true
+  - type: textarea
+    id: steg
+    attributes:
+      label: Steg för att återskapa
+      description: Numrerade steg från start. Det viktigaste fältet.
+      placeholder: |
+        1. Gå till /us/en/products/electric-kettle-1-7l
+        2. Klicka Add to Cart och Checkout
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: forvantat
+    attributes:
+      label: Förväntat
+      description: Vad borde hända?
+    validations:
+      required: true
+  - type: textarea
+    id: faktiskt
+    attributes:
+      label: Faktiskt
+      description: Vad händer i stället? Exakt felmeddelande om det finns ett.
+    validations:
+      required: true
+  - type: dropdown
+    id: omrade
+    attributes:
+      label: Område
+      options:
+        - Butik
+        - Admin
+        - API
+    validations:
+      required: true
+  - type: dropdown
+    id: allvarlighet
+    attributes:
+      label: Allvarlighetsgrad
+      description: Hur illa är det för kunden eller butiken? (Prioriteten, alltså NÄR det ska rättas, sätts vid triage.)
+      options:
+        - Kritisk – köp, inloggning eller data fungerar inte alls, ingen väg runt
+        - Hög – en viktig funktion är fel, det finns en krånglig väg runt
+        - Medel – fel som stör men inte stoppar
+        - Låg – kosmetiskt, text eller utseende
+    validations:
+      required: true
+  - type: input
+    id: miljo
+    attributes:
+      label: Miljö
+      description: Var hittades felet? Commit eller datum hjälper.
+      value: Lokal Docker-miljö (npm run env:setup), Spree 6.0.6, Chromium
+  - type: textarea
+    id: bevis
+    attributes:
+      label: Bevis
+      description: Skärmbild, video, spår (trace) eller loggar. Dra in filer här.
+  - type: checkboxes
+    id: kontroll
+    attributes:
+      label: Innan du skickar
+      options:
+        - label: Jag har sökt bland öppna issues och hittar ingen dubblett
+          required: true
+        - label: Felet går att återskapa med stegen ovan
+          required: true

@@ -116,6 +116,10 @@ const öppna = new Map();
 if (!torr) {
   gh('label', 'create', 'nattkörning', '--color', '5319e7', '--description', 'Skapad av nattkörningen', '--force');
   gh('label', 'create', 'grön-igen', '--color', '0e8a16', '--description', 'Testet är grönt igen', '--force');
+  // En etikett per lager (Playwright-projekt), så att issues kan filtreras på område: api, admin, butik.
+  for (const lager of new Set([...perId.values()].map((p) => p.projekt))) {
+    gh('label', 'create', `lager:${lager}`, '--color', 'c5def5', '--description', `Testlagret ${lager}`, '--force');
+  }
   const lista = gh(
     'issue',
     'list',
@@ -126,11 +130,13 @@ if (!torr) {
     '--limit',
     '200',
     '--json',
-    'number,title,labels',
+    'number,title,labels,createdAt',
   );
   for (const i of JSON.parse(lista)) {
     const id = i.title.match(/^\[([A-Z0-9]+-\d+)\]/)?.[1];
-    if (id) öppna.set(id, { nummer: String(i.number), grönIgen: i.labels.some((l) => l.name === 'grön-igen') });
+    if (!id) continue;
+    const grönIgen = i.labels.some((l) => l.name === 'grön-igen');
+    öppna.set(id, { nummer: String(i.number), grönIgen, sedan: i.createdAt.slice(0, 10) });
   }
 }
 const skriv = (namn, text) => {
@@ -159,7 +165,13 @@ for (const p of perId.values()) {
   if (torr) {
     console.log(`--- skulle skapa eller kommentera: ${titel}\n${text}\n`);
   } else if (issue) {
-    gh('issue', 'comment', issue.nummer, '--body-file', skriv(`igen-${p.id}.md`, `Föll igen.\n\n${text}`));
+    gh(
+      'issue',
+      'comment',
+      issue.nummer,
+      '--body-file',
+      skriv(`igen-${p.id}.md`, `**Föll igen.** Öppen sedan ${issue.sedan}.\n\n${text}`),
+    );
     if (issue.grönIgen) gh('issue', 'edit', issue.nummer, '--remove-label', 'grön-igen');
     console.log(`Föll igen: #${issue.nummer} (${p.id})`);
   } else {
@@ -174,6 +186,8 @@ for (const p of perId.values()) {
       'bug',
       '--label',
       'nattkörning',
+      '--label',
+      `lager:${p.projekt}`,
     );
     console.log(`Skapade ${url.trim()} (${p.id})`);
   }
