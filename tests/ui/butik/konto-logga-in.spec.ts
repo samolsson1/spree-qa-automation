@@ -31,6 +31,7 @@ async function loggaIn(page: Page, epost: string, lösenord: string) {
 test.describe('Butiken: kundinloggning', () => {
   test('BUT-05 en registrerad kund kan logga in', async ({ page, request }) => {
     const kund = await test.step('Förbered: skapa kunden via API:t', () => skapaKund(request));
+
     await test.step('Logga in i butiken', () => loggaIn(page, kund.epost, kund.lösenord));
 
     // Din kontroll från inspelningen, plus kundens e-post: rubriken bevisar att man är inloggad,
@@ -42,6 +43,7 @@ test.describe('Butiken: kundinloggning', () => {
   // Född ur felbeviset till BUT-05: samma steg med fel lösenord. Kunden finns, så det är just lösenordet som nekas.
   test('BUT-11 fel lösenord vid kundinloggning nekas', async ({ page, request }) => {
     const kund = await test.step('Förbered: skapa kunden via API:t', () => skapaKund(request));
+
     await test.step('Logga in med fel lösenord', () => loggaIn(page, kund.epost, kund.lösenord + 'FEL'));
 
     // Larmet som sidan visade i felbeviset (sidans "alert"), och att man INTE kom in.
