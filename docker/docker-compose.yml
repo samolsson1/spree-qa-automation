@@ -87,7 +87,10 @@ services:
         # så vi når din dators port 4000 via namnet media.spree.localhost (pekas till din dator med extra_hosts nedan).
         # Samma namn blir det enda tillåtna värdnamnet för bilder: butikens bildregel bestäms HÄR, vid bygget.
         SPREE_API_URL: http://media.spree.localhost:4000
-        SPREE_PUBLISHABLE_KEY: ${STOREFRONT_PUBLISHABLE_KEY:?Saknas i .env}
+        # Inte obligatorisk här (":-" = tom om den saknas): setup.mjs skapar nyckeln SENT i flödet, efter att Spree startat,
+        # men Docker kontrollerar hela filen redan i början. setup.mjs stoppar själv om nyckeln saknas när butiken byggs.
+        # Lärdom 2026-12-06: med ":?" föll CI direkt på en tom maskin, medan det fungerade lokalt tack vare en rest i .env.
+        SPREE_PUBLISHABLE_KEY: ${STOREFRONT_PUBLISHABLE_KEY:-}
       extra_hosts:
         - media.spree.localhost:host-gateway
     image: spree-qa-storefront:lokal # namnet på imagen vi bygger
@@ -96,7 +99,7 @@ services:
         condition: service_healthy
     environment:
       SPREE_API_URL: http://web:3000 # när butiken KÖR: Spree via tjänstens namn i compose-nätverket
-      SPREE_PUBLISHABLE_KEY: ${STOREFRONT_PUBLISHABLE_KEY:?Saknas i .env}
+      SPREE_PUBLISHABLE_KEY: ${STOREFRONT_PUBLISHABLE_KEY:-} # se kommentaren vid bygget ovan
       SPREE_IMAGES_URL: http://media.spree.localhost:4000 # varifrån bilderna hämtas (samma namn som RAILS_HOST i web)
     extra_hosts:
       # Inne i containern: media.spree.localhost = din dator, där Spree lyssnar på port 4000.
