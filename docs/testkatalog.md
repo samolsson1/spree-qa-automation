@@ -51,7 +51,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | ------ | ------------------------------------------------------ | ---- | --------------- | ----------------------------------------- |
 | BUT-02 | Gästköp hela vägen till orderbekräftelse               | H    | Flöde           | ✅                                        |
 | BUT-07 | Orderbekräftelsen kommer som mejl med rätt ordernummer | H    | Flöde           | ✅                                        |
-| BUT-08 | Ett tomt obligatoriskt adressfält stoppar kassan       | H    | Negativt        | 📋                                        |
+| BUT-08 | Ett tomt obligatoriskt adressfält stoppar kassan       | H    | Negativt        | ✅                                        |
 | BUT-09 | En ogiltig e-postadress stoppar kassan                 | M    | Ekvivalensklass | 📋                                        |
 | BUT-10 | Inloggad kund köper, ordern syns under kontot          | M    | Flöde           | 📋                                        |
 | –      | Betalning via extern leverantör (kort)                 | H    | –               | ⛔ Kräver ett externt konto, Check räcker |

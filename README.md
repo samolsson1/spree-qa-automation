@@ -67,12 +67,13 @@ The tests are split into three Playwright projects, one per layer. Each has its 
 | BUT-01    | Storefront | Search, add to cart, the cart shows the right price                                             |
 | BUT-02    | Storefront | A full guest checkout, all the way to the order confirmation                                    |
 | BUT-07    | Storefront | The order confirmation e-mail arrives (checked via the Mailpit API) with the right order number |
+| BUT-08    | Storefront | An empty required address field stops the checkout with an error                                |
 | BUT-03–04 | Storefront | Register an account, mismatched passwords are refused                                           |
 | BUT-05    | Storefront | A customer created via the API can log in                                                       |
 | BUT-11    | Storefront | A wrong password is refused, and the customer stays logged out                                  |
 | BUT-13    | Storefront | A visitor who is not logged in cannot see the order history                                     |
 
-22 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
+23 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
 
 ## 🛠️ Getting started
 
