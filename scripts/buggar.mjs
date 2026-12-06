@@ -29,7 +29,15 @@ const gå = (svit) => {
     if (!id) continue;
     for (const test of spec.tests) {
       const sista = test.results.at(-1); // sista försöket räknas (ett omförsök som blev grönt = flaky, inte rött)
-      const post = perId.get(id) ?? { id, titel: spec.title, fil: `${spec.file}:${spec.line}`, körningar: 0, röda: [] };
+      const post = perId.get(id) ?? {
+        id,
+        titel: spec.title.replace(id, '').trim(),
+        fil: spec.file.replaceAll('\\', '/'),
+        rad: spec.line,
+        projekt: test.projectName,
+        körningar: 0,
+        röda: [],
+      };
       post.körningar++;
       if (test.status === 'unexpected' && sista) post.röda.push(sista);
       perId.set(id, post);
@@ -37,6 +45,70 @@ const gå = (svit) => {
   }
 };
 suites.forEach(gå);
+
+// Fakta om miljön och katalogen, så att buggrapporten går att förstå utan att öppna repot.
+const sha = process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const repo = process.env.GITHUB_REPOSITORY ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}` : '';
+const spree = readFileSync('docker/docker-compose.yml', 'utf8').match(/ghcr\.io\/spree\/spree:([\w.]+)/)?.[1] ?? '?';
+const katalog = readFileSync('docs/testkatalog.md', 'utf8');
+const riskFör = (id) => {
+  const celler = katalog
+    .split('\n')
+    .find((r) => r.startsWith(`| ${id} `))
+    ?.split('|')
+    .map((c) => c.trim());
+  return celler ? `${celler[3]} (${celler[4]})` : 'saknas i katalogen';
+};
+
+// Buggrapporten, i den ordning en utvecklare läser: vad, hur illa, hur man återskapar, bevis, beslut.
+function buggrapport(p) {
+  const första = p.röda[0];
+  const fel = utanFärg(första.error?.message ?? 'Okänt fel');
+  // Playwright skriver "Expected: …" och "Received: …" (eller ett "Error: …" när ett element saknas).
+  const förväntat = fel.match(/^Expected[^:]*:\s*(.+)$/m)?.[1] ?? '(se felet nedan)';
+  const faktiskt =
+    fel.match(/^Received[^:]*:\s*(.+)$/m)?.[1] ?? fel.match(/^Error: (?!expect)(.+)$/m)?.[1] ?? '(se felet nedan)';
+  const lokator = fel.match(/^Locator:\s*(.+)$/m)?.[1];
+  const steg = (första.steps ?? []).filter((s) => s.category === 'test.step' || !s.category);
+  const andel = p.röda.length === p.körningar ? 'alla körningar: troligen ihållande' : 'inte alla: kan vara instabilt';
+  const kod = repo ? `${repo}/blob/${sha}/tests/${p.fil}#L${p.rad}` : `tests/${p.fil}:${p.rad}`;
+  const commit = repo ? `[\`${sha.slice(0, 7)}\`](${repo}/commit/${sha})` : `\`${sha.slice(0, 7)}\``;
+
+  return `## Sammanfattning
+Testet **${p.id}** föll: *${p.titel}*.
+
+| | |
+| --- | --- |
+| **Förväntat** | \`${förväntat}\` |
+| **Faktiskt** | \`${faktiskt}\` |${lokator ? `\n| **Element** | \`${lokator}\` |` : ''}
+| **Röd i** | ${p.röda.length} av ${p.körningar} körningar (${andel}) |
+| **Risk enligt katalogen** | ${riskFör(p.id)} |
+| **Lager** | ${p.projekt} |
+
+## Återskapa
+\`\`\`bash
+npm run env:setup
+npx playwright test --project=${p.projekt} -g "${p.id}"
+\`\`\`
+${steg.length ? `\n## Steg i testet\n${steg.map((s) => `- ${s.error ? '❌' : '✅'} ${s.title}`).join('\n')}\n` : ''}
+## Bevis
+- **Testkoden:** ${kod}
+- **Körningen:** ${körning}. Under Artifacts: rapporten med spår (\`playwright-rapport\`) och miljöns loggar (\`miljo-loggar\`)
+- **Miljö:** commit ${commit}, Spree ${spree}, Chromium
+
+<details><summary>Hela felet</summary>
+
+\`\`\`
+${fel.split('\n').slice(0, 25).join('\n')}
+\`\`\`
+</details>
+
+## Triage (fylls i av en människa)
+- [ ] Bugg i Spree: beskriv påverkan och sätt allvarlighetsgrad
+- [ ] Fel i testet: rätta testet
+- [ ] Miljöproblem: rätta miljön
+- [ ] Instabilt test: karantän med \`@karantän\` (issue och slutdatum)`;
+}
 
 // 2. De öppna issues som nattkörningen äger, per test-ID i titeln ("[API-03] …"). En hämtning för alla.
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' });
@@ -81,27 +153,8 @@ for (const p of perId.values()) {
     continue;
   }
 
-  const första = p.röda[0];
-  const steg = (första.steps ?? []).map((s) => `- ${s.error ? '❌' : '✅'} ${s.title}`).join('\n') || '- (inga steg)';
-  const fel = utanFärg(första.error?.message ?? 'Okänt fel')
-    .split('\n')
-    .slice(0, 15)
-    .join('\n');
-  const titel = `[${p.id}] Föll i nattkörningen: ${p.titel.replace(p.id, '').trim()}`;
-  const text = `**Test:** \`${p.fil}\`
-**Röd i:** ${p.röda.length} av ${p.körningar} körningar
-**Körning:** ${körning} (rapporten med spår och miljöns loggar finns under Artifacts)
-
-### Steg
-${steg}
-
-### Fel
-\`\`\`
-${fel}
-\`\`\`
-
-### Triage
-Bugg i Spree, fel i testet, miljöproblem eller instabilt test? Avgörs av en människa innan något ändras.`;
+  const titel = `[${p.id}] ${p.titel}`;
+  const text = buggrapport(p);
 
   if (torr) {
     console.log(`--- skulle skapa eller kommentera: ${titel}\n${text}\n`);
