@@ -7,14 +7,19 @@ on:
     branches: [main] # vid varje uppladdning till main
   pull_request: # vid varje pull request
   workflow_dispatch: # och manuellt, med knappen "Run workflow" under fliken Actions
+  schedule:
+    # Nattkörning varje natt 02:17 UTC (03:17 svensk vintertid). Cron-fälten: minut, timme, dag, månad, veckodag.
+    # Inte på hel timme: då startar väldigt många arbetsflöden på GitHub samtidigt och körningen kan bli försenad.
+    - cron: '17 2 * * *'
 
 # Minsta möjliga rättigheter: arbetsflödet får bara LÄSA koden.
 permissions:
   contents: read
 
 # Laddas något upp igen medan en körning pågår: avbryt den gamla, den är ändå inaktuell.
+# Händelsen ingår i gruppen, så att en push mitt i natten inte avbryter nattkörningen.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -65,8 +70,15 @@ jobs:
       - name: Bygg miljön från noll och bevisa den
         run: npm run env:setup
 
+      # På natten körs varje test 5 gånger: fler körningar ger ett ärligt mått på instabila (flaky) tester.
+      # Dagtid räcker en gång, så att besked kommer snabbt.
       - name: Kör testerna
-        run: npx playwright test
+        run: npx playwright test --repeat-each=${{ github.event_name == 'schedule' && 5 || 1 }}
+
+      # Siffrorna (gröna, röda, flaky) visas överst på körningens sida, så de syns utan att ladda ned rapporten.
+      - name: Sammanfattning
+        if: ${{ !cancelled() }}
+        run: node scripts/sammanfattning.mjs >> "$GITHUB_STEP_SUMMARY"
 
       # Spara rapporten även när testerna faller (då behövs den mest). Laddas ned under körningens "Artifacts".
       - name: Spara testrapporten

@@ -48,6 +48,10 @@ services:
       SPREE_RATE_LIMIT_REGISTER: '1000'
       SPREE_RATE_LIMIT_LOGIN: '1000'
       SPREE_RATE_LIMIT_REFRESH: '1000'
+      # Gränsen per API-nyckel och IP (standard 300 anrop per minut). Alla butikens anrop kommer från EN container,
+      # med EN nyckel, så under nattkörningen (varje test 5 gånger) svarade Spree 429 "Too many requests" på
+      # betalning och orderslut. Lärdom 2026-12-06: det såg ut som ett långsamt köp, men var gränsen.
+      SPREE_RATE_LIMIT_PER_KEY: '100000'
       # All e-post går till mejlfångaren (tjänsten "mailpit" nedan), aldrig till riktiga brevlådor.
       SMTP_HOST: mailpit
       SMTP_PORT: '1025'

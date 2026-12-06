@@ -19,6 +19,10 @@ if (!process.env.STOREFRONT_PUBLISHABLE_KEY && existsSync(miljöEnv)) {
 export default defineConfig({
   testDir: './tests', // här ligger testerna
   fullyParallel: true, // tester körs samtidigt, därför måste de vara oberoende av varandra
+  // Högst 4 tester samtidigt. Spree kör en Puma-server med 3 trådar, alltså 3 anrop åt gången. Uppmätt 2026-12-06,
+  // varje test 5 gånger: med standard (halva kärnorna, 10 på den här datorn) föll 7–8 av 115 på tid, med 4 föll 0 av 115.
+  // Fler samtidiga tester mätte alltså serverns kö, inte testernas stabilitet.
+  workers: 4,
   forbidOnly: !!process.env.CI, // i CI: stoppa om någon glömt test.only (som annars hoppar över alla andra)
   retries: process.env.CI ? 1 : 0, // lokalt inga omförsök: vi vill se fel direkt
   // Kontroller väntar upp till 10 s (standard är 5 s). Uppmätt 2026-12-06: admin-inloggningen tog ibland över 5 s
@@ -27,6 +31,7 @@ export default defineConfig({
   reporter: [
     ['list'], // en rad per test i terminalen
     ['html', { open: 'never' }], // HTML-rapport, öppnas med: npm run report
+    ['json', { outputFile: 'test-results/resultat.json' }], // siffrorna för scripts/sammanfattning.mjs
   ],
   use: {
     trace: 'on-first-retry', // spela in allt som hände när ett test körs om (för felsökning)
