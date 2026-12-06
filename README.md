@@ -66,8 +66,9 @@ The tests are split into three Playwright projects, one per layer. Each has its 
 | BUT-01    | Storefront | Search, add to cart, the cart shows the right price                          |
 | BUT-02    | Storefront | A full guest checkout, all the way to the order confirmation                 |
 | BUT-03–04 | Storefront | Register an account, mismatched passwords are refused                        |
+| BUT-05    | Storefront | A customer created via the API can log in                                    |
 
-17 tests in total, green both locally and in CI.
+18 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
 
 ## 🛠️ Getting started
 
@@ -153,7 +154,7 @@ Why Spree was chosen: [docs/adr/0001-testobjekt.md](docs/adr/0001-testobjekt.md)
 - Only Chromium, not Firefox or WebKit
 - Payment uses Spree's built-in Check method, not a real payment provider
 - No page objects yet, they come when tests start to repeat themselves
-- Next up: order e-mail via Mailpit, customer login, more negative checkout cases and a typed API client
+- Next up: order e-mail via Mailpit, access control, more negative checkout cases and a typed API client
 
 ## 📄 Credits
 

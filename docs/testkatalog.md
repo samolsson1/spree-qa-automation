@@ -61,7 +61,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | ------ | ---------------------------------------------- | ---- | -------- | ------ |
 | BUT-03 | En ny kund kan registrera ett konto            | H    | Flöde    | ✅     |
 | BUT-04 | Registrering nekas när lösenorden inte stämmer | M    | Negativt | ✅     |
-| BUT-05 | En registrerad kund kan logga in               | H    | Flöde    | 📋     |
+| BUT-05 | En registrerad kund kan logga in               | H    | Flöde    | ✅     |
 | BUT-11 | Fel lösenord vid kundinloggning nekas          | M    | Negativt | 📋     |
 | BUT-12 | En e-post som redan finns kan inte registreras | M    | Negativt | 📋     |
 | BUT-13 | En utloggad besökare når inte kontosidan       | H    | Åtkomst  | 📋     |
