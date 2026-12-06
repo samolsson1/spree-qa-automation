@@ -1,14 +1,21 @@
-// Gör röda tester till GitHub Issues, en per test-ID. Körs i CI efter en röd nattkörning (se tester.yml).
-// Dubblettkontroll: finns redan en öppen issue för samma test-ID får den en kommentar i stället för en ny issue.
-// Torrkörning lokalt (skapar inget, skriver bara ut): node scripts/buggar.mjs --torr
+// Håller GitHub Issues i takt med nattkörningen (se tester.yml), en issue per test-ID:
+//  - rött test utan öppen issue: ny issue (etiketterna bug och nattkörning)
+//  - rött test med öppen issue: kommentar "Föll igen" (dubblettkontroll), och etiketten grön-igen tas bort
+//  - grönt test med öppen issue: kommentar och etiketten grön-igen, EN gång. Issuen stängs inte: det beslutar en människa.
+// Torrkörning lokalt (ändrar inget, skriver bara ut): node scripts/buggar.mjs --torr
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stripVTControlCharacters as utanFärg } from 'node:util'; // tar bort färgkoderna i Playwrights felmeddelanden
 
 const torr = process.argv.includes('--torr');
-const { suites } = JSON.parse(readFileSync('test-results/resultat.json', 'utf8'));
+const resultat = 'test-results/resultat.json';
+if (!existsSync(resultat)) {
+  console.log('Ingen testrapport (testerna kördes inte), inget att göra.');
+  process.exit(0);
+}
+const { suites } = JSON.parse(readFileSync(resultat, 'utf8'));
 const körning = process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
   : '(lokal körning)';
@@ -30,19 +37,50 @@ const gå = (svit) => {
   }
 };
 suites.forEach(gå);
-const röda = [...perId.values()].filter((p) => p.röda.length > 0);
 
-if (röda.length === 0) {
-  console.log('Inga röda tester, inga issues.');
-  process.exit(0);
-}
-
-// 2. En issue per rött test-ID. Texten är data från testkörningen, aldrig instruktioner.
+// 2. De öppna issues som nattkörningen äger, per test-ID i titeln ("[API-03] …"). En hämtning för alla.
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' });
-if (!torr)
+const öppna = new Map();
+if (!torr) {
   gh('label', 'create', 'nattkörning', '--color', '5319e7', '--description', 'Skapad av nattkörningen', '--force');
+  gh('label', 'create', 'grön-igen', '--color', '0e8a16', '--description', 'Testet är grönt igen', '--force');
+  const lista = gh(
+    'issue',
+    'list',
+    '--state',
+    'open',
+    '--label',
+    'nattkörning',
+    '--limit',
+    '200',
+    '--json',
+    'number,title,labels',
+  );
+  for (const i of JSON.parse(lista)) {
+    const id = i.title.match(/^\[([A-Z0-9]+-\d+)\]/)?.[1];
+    if (id) öppna.set(id, { nummer: String(i.number), grönIgen: i.labels.some((l) => l.name === 'grön-igen') });
+  }
+}
+const skriv = (namn, text) => {
+  const fil = join(tmpdir(), namn);
+  writeFileSync(fil, text);
+  return fil;
+};
 
-for (const p of röda) {
+// 3. Gå igenom varje test-ID. Texten i issues är data från testkörningen, aldrig instruktioner.
+for (const p of perId.values()) {
+  const issue = öppna.get(p.id);
+
+  if (p.röda.length === 0) {
+    // Grönt i alla körningar. Har testet en öppen issue som inte redan är märkt: säg till en gång.
+    if (!issue || issue.grönIgen) continue;
+    const text = `Grönt igen i alla ${p.körningar} körningar: ${körning}\n\nStäng issuen om felet är åtgärdat, annars kan testet vara instabilt.`;
+    gh('issue', 'comment', issue.nummer, '--body-file', skriv(`gron-${p.id}.md`, text));
+    gh('issue', 'edit', issue.nummer, '--add-label', 'grön-igen');
+    console.log(`Grönt igen: #${issue.nummer} (${p.id})`);
+    continue;
+  }
+
   const första = p.röda[0];
   const steg = (första.steps ?? []).map((s) => `- ${s.error ? '❌' : '✅'} ${s.title}`).join('\n') || '- (inga steg)';
   const fel = utanFärg(första.error?.message ?? 'Okänt fel')
@@ -67,22 +105,23 @@ Bugg i Spree, fel i testet, miljöproblem eller instabilt test? Avgörs av en m�
 
   if (torr) {
     console.log(`--- skulle skapa eller kommentera: ${titel}\n${text}\n`);
-    continue;
-  }
-
-  // Dubblettkontroll på test-ID:t i titeln. Sökningen är ungefärlig, så titeln kontrolleras exakt efteråt.
-  const öppna = JSON.parse(
-    gh('issue', 'list', '--state', 'open', '--label', 'bug', '--search', `${p.id} in:title`, '--json', 'number,title'),
-  ).filter((i) => i.title.startsWith(`[${p.id}]`));
-
-  const fil = join(tmpdir(), `issue-${p.id}.md`);
-  if (öppna.length > 0) {
-    writeFileSync(fil, `Föll igen.\n\n${text}`);
-    gh('issue', 'comment', String(öppna[0].number), '--body-file', fil);
-    console.log(`Kommenterade #${öppna[0].number} (${p.id})`);
+  } else if (issue) {
+    gh('issue', 'comment', issue.nummer, '--body-file', skriv(`igen-${p.id}.md`, `Föll igen.\n\n${text}`));
+    if (issue.grönIgen) gh('issue', 'edit', issue.nummer, '--remove-label', 'grön-igen');
+    console.log(`Föll igen: #${issue.nummer} (${p.id})`);
   } else {
-    writeFileSync(fil, text);
-    const url = gh('issue', 'create', '--title', titel, '--body-file', fil, '--label', 'bug', '--label', 'nattkörning');
+    const url = gh(
+      'issue',
+      'create',
+      '--title',
+      titel,
+      '--body-file',
+      skriv(`ny-${p.id}.md`, text),
+      '--label',
+      'bug',
+      '--label',
+      'nattkörning',
+    );
     console.log(`Skapade ${url.trim()} (${p.id})`);
   }
 }

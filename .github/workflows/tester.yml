@@ -78,7 +78,13 @@ jobs:
       # På natten körs varje test 5 gånger: fler körningar ger ett ärligt mått på instabila (flaky) tester.
       # Dagtid räcker en gång, så att besked kommer snabbt.
       - name: Kör testerna
+        # Fäller inte jobbet här: steget Bedöm avgör, så att tester i karantän (@karantän) kan vara röda utan att fälla.
+        continue-on-error: true
         run: npx playwright test --repeat-each=${{ github.event_name == 'schedule' && 5 || 1 }}
+
+      - name: Bedöm resultatet (röda tester utanför karantän fäller körningen)
+        if: ${{ !cancelled() }}
+        run: node scripts/bedom.mjs
 
       # Siffrorna (gröna, röda, flaky) visas överst på körningens sida, så de syns utan att ladda ned rapporten.
       - name: Sammanfattning
@@ -105,20 +111,21 @@ jobs:
           path: miljo-loggar.txt
           retention-days: 14
 
-      # Siffrorna för jobbet "buggar" nedan (bara när något föll).
-      - if: ${{ failure() }}
+      # Siffrorna för jobbet "buggar" nedan.
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: testresultat
           path: test-results/resultat.json
           retention-days: 14
 
-  # Jobb 3: röda tester blir GitHub Issues. Bara efter en röd nattkörning, eller en manuell körning där
-  # rutan "Skapa issues" är ikryssad. Ett eget jobb, så att BARA det här jobbet får skriva issues
+  # Jobb 3: håller GitHub Issues i takt med testerna (se scripts/buggar.mjs): rött blir issue eller kommentar,
+  # grönt igen blir en kommentar. Efter VARJE nattkörning (även grön), eller en manuell körning med rutan
+  # "Skapa issues" ikryssad. Ett eget jobb, så att BARA det här jobbet får skriva issues
   # (minsta möjliga rättigheter): testerna och miljön kan aldrig ändra något i repot.
   buggar:
     needs: tester
-    if: ${{ failure() && (github.event_name == 'schedule' || inputs.skapa_issues) }}
+    if: ${{ !cancelled() && needs.tester.result != 'skipped' && (github.event_name == 'schedule' || inputs.skapa_issues) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -127,6 +134,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
+        continue-on-error: true # föll miljön innan testerna kördes finns ingen rapport, då gör buggar.mjs ingenting
         with:
           name: testresultat
           path: test-results/
