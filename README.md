@@ -67,8 +67,9 @@ The tests are split into three Playwright projects, one per layer. Each has its 
 | BUT-02    | Storefront | A full guest checkout, all the way to the order confirmation                 |
 | BUT-03–04 | Storefront | Register an account, mismatched passwords are refused                        |
 | BUT-05    | Storefront | A customer created via the API can log in                                    |
+| BUT-11    | Storefront | A wrong password is refused, and the customer stays logged out               |
 
-18 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
+19 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
 
 ## 🛠️ Getting started
 
