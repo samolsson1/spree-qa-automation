@@ -1,0 +1,7 @@
+# Tredjepartskod och genererade filer formateras inte av oss
+storefront/
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+package-lock.json

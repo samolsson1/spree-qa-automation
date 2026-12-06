@@ -14,16 +14,16 @@ Kandidater (research 2026-11-25): Spree, Medusa (reserv), Saleor (GraphQL), Syli
 
 ## Bevis från spiken
 
-| Fråga                       | Resultat                                                                                                           |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Startar i Docker            | Ja. Från helt tom databas: databas frisk 7,2 s, Spree frisk 27,0 s med `up -d --wait`                             |
-| Minne                       | Under 1 GB (Spree cirka 800 MB, Postgres cirka 84 MB, Mailpit cirka 10 MB)                                         |
-| Uppsättning i ett svep      | `up -d --wait`, `spree init`, admin via engångslänk, `spree sample-data`. Butikens nyckel blev rätt direkt        |
-| Demodata                    | 38 produkter, 162 varianter, priser i USD                                                                          |
-| Admin-API                   | 553 anrop, 63 behörigheter (scopes). `spree api endpoints` och `spree api schema` ger specen                       |
-| Köpflöde i butiken          | Ja, som gäst: kundvagn, adress, frakt (Standard), betalning (Check), order R1003 lagd, total 94,99 USD           |
-| Mejl                        | Orderbekräftelsen fångades i Mailpit (ingen riktig e-post skickas)                                                 |
-| Egna tester i Spree         | Butiken har egna Playwright-tester (9 filer) och en egen testmiljö (`e2e-backend`). Används som referens, inte kopia |
+| Fråga                  | Resultat                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Startar i Docker       | Ja. Från helt tom databas: databas frisk 7,2 s, Spree frisk 27,0 s med `up -d --wait`                                |
+| Minne                  | Under 1 GB (Spree cirka 800 MB, Postgres cirka 84 MB, Mailpit cirka 10 MB)                                           |
+| Uppsättning i ett svep | `up -d --wait`, `spree init`, admin via engångslänk, `spree sample-data`. Butikens nyckel blev rätt direkt           |
+| Demodata               | 38 produkter, 162 varianter, priser i USD                                                                            |
+| Admin-API              | 553 anrop, 63 behörigheter (scopes). `spree api endpoints` och `spree api schema` ger specen                         |
+| Köpflöde i butiken     | Ja, som gäst: kundvagn, adress, frakt (Standard), betalning (Check), order R1003 lagd, total 94,99 USD               |
+| Mejl                   | Orderbekräftelsen fångades i Mailpit (ingen riktig e-post skickas)                                                   |
+| Egna tester i Spree    | Butiken har egna Playwright-tester (9 filer) och en egen testmiljö (`e2e-backend`). Används som referens, inte kopia |
 
 ## Konsekvenser och regler för testmiljön
 

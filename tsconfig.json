@@ -1,0 +1,16 @@
+{
+  // Typkontroll för testerna och konfigen. "noEmit": vi kör bara kontrollen, Playwright kör själv TypeScript-koden.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true, // strängaste läget: fångar flest fel, till exempel värden som kan vara undefined
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true, // kontrollera vår kod, inte paketens
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "tests/**/*.ts"],
+  // Butiken är tredjepartskod med egen konfig och egna verktyg (se NOTICE.md).
+  "exclude": ["node_modules", "storefront"]
+}

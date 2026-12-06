@@ -16,5 +16,5 @@ test('UI-02 fel lösenord nekas (inspelad)', async ({ page }) => {
 
   // DIN UPPGIFT: kopiera hit raden från ovning-kontroller.spec.ts som kontrollerar att knappen "Sign in" syns.
   // Den bevisar att vi är kvar på inloggningssidan, alltså att vi INTE kom in.
-    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
 });

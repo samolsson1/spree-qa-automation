@@ -57,7 +57,9 @@ const fakta = {
   up: svar.status,
   produkter: Number(fråga('select count(*) from spree_products;')),
   admin: Number(fråga('select count(*) from spree_admin_users;')),
-  check: fråga("select storefront_visible from spree_payment_methods where type = 'Spree::PaymentMethod::Check' and deleted_at is null;"),
+  check: fråga(
+    "select storefront_visible from spree_payment_methods where type = 'Spree::PaymentMethod::Check' and deleted_at is null;",
+  ),
   valuta: fråga('select default_currency from spree_stores;'),
 };
 

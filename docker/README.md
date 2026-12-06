@@ -13,22 +13,22 @@ Bygger en komplett Spree-butik i Docker från noll, med ett kommando, och kontro
 
 ## Vad du får
 
-| Vad              | Var                                                    |
-| ---------------- | ------------------------------------------------------ |
-| Spree (API, admin) | http://localhost:4000 (admin: `/dashboard`)          |
-| Mejlfångare      | http://localhost:8026                                  |
-| Admin-konto      | `ADMIN_EMAIL` och `ADMIN_PASSWORD` från `.env`         |
-| Data             | Demoprodukter i USD, marknad USA, betalsättet Check synligt |
+| Vad                | Var                                                         |
+| ------------------ | ----------------------------------------------------------- |
+| Spree (API, admin) | http://localhost:4000 (admin: `/dashboard`)                 |
+| Mejlfångare        | http://localhost:8026                                       |
+| Admin-konto        | `ADMIN_EMAIL` och `ADMIN_PASSWORD` från `.env`              |
+| Data               | Demoprodukter i USD, marknad USA, betalsättet Check synligt |
 
 ## Vardag
 
-| Vill du...                  | Kör (i den här mappen)        |
-| --------------------------- | ----------------------------- |
-| Se status                   | `docker compose ps`           |
-| Stoppa men behålla data     | `docker compose stop`         |
-| Starta igen                 | `docker compose up -d --wait` |
-| Börja om från noll          | `node setup.mjs`              |
-| Läsa loggen från Spree      | `docker compose logs web`     |
+| Vill du...              | Kör (i den här mappen)        |
+| ----------------------- | ----------------------------- |
+| Se status               | `docker compose ps`           |
+| Stoppa men behålla data | `docker compose stop`         |
+| Starta igen             | `docker compose up -d --wait` |
+| Börja om från noll      | `node setup.mjs`              |
+| Läsa loggen från Spree  | `docker compose logs web`     |
 
 ## Varför så här (lärdomar från spiken)
 
