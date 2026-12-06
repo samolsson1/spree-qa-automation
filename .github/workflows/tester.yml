@@ -7,6 +7,11 @@ on:
     branches: [main] # vid varje uppladdning till main
   pull_request: # vid varje pull request
   workflow_dispatch: # och manuellt, med knappen "Run workflow" under fliken Actions
+    inputs:
+      skapa_issues:
+        description: Skapa issues för röda tester (som nattkörningen gör)
+        type: boolean
+        default: false
   schedule:
     # Nattkörning varje natt 02:17 UTC (03:17 svensk vintertid). Cron-fälten: minut, timme, dag, månad, veckodag.
     # Inte på hel timme: då startar väldigt många arbetsflöden på GitHub samtidigt och körningen kan bli försenad.
@@ -99,3 +104,33 @@ jobs:
           name: miljo-loggar
           path: miljo-loggar.txt
           retention-days: 14
+
+      # Siffrorna för jobbet "buggar" nedan (bara när något föll).
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: testresultat
+          path: test-results/resultat.json
+          retention-days: 14
+
+  # Jobb 3: röda tester blir GitHub Issues. Bara efter en röd nattkörning, eller en manuell körning där
+  # rutan "Skapa issues" är ikryssad. Ett eget jobb, så att BARA det här jobbet får skriva issues
+  # (minsta möjliga rättigheter): testerna och miljön kan aldrig ändra något i repot.
+  buggar:
+    needs: tester
+    if: ${{ failure() && (github.event_name == 'schedule' || inputs.skapa_issues) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: testresultat
+          path: test-results/
+      - name: Skapa eller kommentera issues
+        run: node scripts/buggar.mjs
+        env:
+          GH_TOKEN: ${{ github.token }} # körningens egen token, gäller bara det här repot och bara under körningen
