@@ -1,0 +1,18 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Hemligheter committas aldrig
+.env
+
+# Miljö och butik
+docker/.env
+storefront/node_modules/
+storefront/.next/
+storefront/test-results/
+storefront/playwright-report/

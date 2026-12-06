@@ -1,0 +1,113 @@
+# Vår egen Spree-miljö, byggd steg för steg.
+# Steg 1: databasen. Steg 2: Spree (web). Steg 3: mejlfångaren (mailpit).
+# Hela uppsättningen från noll: kör setup.ps1 (se README i mappen).
+
+name: spree-qa # projektnamn: blir början på namnen på containrar, nätverk och volymer
+
+services:
+  postgres:
+    image: postgres:18-alpine # en officiell, liten Postgres-bild. Taggen 18 = huvudversionen
+    environment:
+      # Ingen lösenordskontroll inne i Docker-nätverket. Okej ENDAST för att porten inte publiceras (inget "ports:" nedan),
+      # så databasen nås bara av andra tjänster i samma compose-projekt, aldrig från din dator eller nätverket.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db_data:/var/lib/postgresql # databasen sparas i en volym, så den överlever stop/start
+    healthcheck:
+      # Frisk = databasen svarar på anslutningar. Kollas över TCP (127.0.0.1), eftersom Postgres
+      # vid första starten kör en tillfällig server bara på en lokal "socket" och sedan startar om.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    # LÅST version i stället för "latest": samma kod varje gång, så att ett test inte går rött
+    # för att Spree råkade släppa en ny version över natten. Uppgraderas medvetet.
+    image: ghcr.io/spree/spree:6.0.6
+    depends_on:
+      postgres:
+        condition: service_healthy # starta inte förrän databasen är frisk (felet vi råkade ut för)
+      mailpit:
+        condition: service_started # mejlfångaren behöver bara ha startat
+    environment:
+      # "postgres" i adressen är tjänstens namn ovan: compose-nätverket gör namnet till en adress.
+      DATABASE_URL: postgres://postgres@postgres:5432/spree_production
+      # Hemligheter läses från filen .env (aldrig skrivna här). ${NAMN:?…} stoppar starten med ett tydligt fel om värdet saknas.
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Saknas i .env}
+      # Spree skapar det första admin-kontot vid seed bara om båda finns (så slipper vi engångslänken).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Saknas i .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Saknas i .env}
+      RAILS_FORCE_SSL: 'false' # lokalt utan https
+      RAILS_ASSUME_SSL: 'false'
+      # Adressen Spree sätter i bildlänkar. Ett namn som fungerar BÅDE för webbläsaren (*.localhost betyder alltid den egna datorn)
+      # och inne i butikens container (där extra_hosts pekar namnet till din dator). "localhost:4000" fungerade bara för webbläsaren.
+      RAILS_HOST: media.spree.localhost:4000
+      # Testvänligt (samma val som Sprees egen testmiljö): stäng av gränserna för registrering och inloggning,
+      # annars låser testerna ut sig själva när varje test skapar en ny kund från samma dator.
+      SPREE_RATE_LIMIT_REGISTER: '1000'
+      SPREE_RATE_LIMIT_LOGIN: '1000'
+      SPREE_RATE_LIMIT_REFRESH: '1000'
+      # All e-post går till mejlfångaren (tjänsten "mailpit" nedan), aldrig till riktiga brevlådor.
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+    volumes:
+      # Uppladdade filer (produktbilder). I en volym, annars försvinner de när containern skapas om
+      # medan databasen (i sin volym) fortfarande pekar på dem. Lärdom 2026-12-06: bilderna gav 404.
+      - storage_data:/rails/storage
+    ports:
+      # Port 4000 på din dator, så den inte krockar med andra lokala tjänster på 3000. Bunden till 127.0.0.1:
+      # bara din egen dator når den, inte andra på kontorets nätverk.
+      - '127.0.0.1:4000:3000'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3000/up || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 60s # första starten skapar och migrerar databasen, det tar en stund
+
+  mailpit:
+    image: axllent/mailpit:v1.29 # mejlfångare: tar emot all e-post och visar den i ett webbgränssnitt
+    ports:
+      # 8026 (inte 8025) så den inte krockar med en annan Mailpit. Bara din egen dator, inte nätverket.
+      - '127.0.0.1:8026:8025' # webbgränssnittet: http://localhost:8026
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 'true' # tar emot utan inloggning (bara inne i compose-nätverket)
+      MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
+
+  storefront:
+    # Butiken (Next.js) byggd som en EGEN image från butikens Dockerfile, i produktionsläge.
+    # Produktionsläge: sidorna är förbyggda och snabba, till skillnad från "npm run dev" som bygger varje sida vid första besöket.
+    build:
+      context: ../storefront # butikens kod i repot (MIT, se NOTICE.md)
+      args:
+        # Bygget förbygger sidor mot Spree, så bygget måste nå Spree. Inifrån en container är "localhost" containern själv,
+        # så vi når din dators port 4000 via namnet media.spree.localhost (pekas till din dator med extra_hosts nedan).
+        # Samma namn blir det enda tillåtna värdnamnet för bilder: butikens bildregel bestäms HÄR, vid bygget.
+        SPREE_API_URL: http://media.spree.localhost:4000
+        SPREE_PUBLISHABLE_KEY: ${STOREFRONT_PUBLISHABLE_KEY:?Saknas i .env}
+      extra_hosts:
+        - media.spree.localhost:host-gateway
+    image: spree-qa-storefront:lokal # namnet på imagen vi bygger
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      SPREE_API_URL: http://web:3000 # när butiken KÖR: Spree via tjänstens namn i compose-nätverket
+      SPREE_PUBLISHABLE_KEY: ${STOREFRONT_PUBLISHABLE_KEY:?Saknas i .env}
+      SPREE_IMAGES_URL: http://media.spree.localhost:4000 # varifrån bilderna hämtas (samma namn som RAILS_HOST i web)
+    extra_hosts:
+      # Inne i containern: media.spree.localhost = din dator, där Spree lyssnar på port 4000.
+      - media.spree.localhost:host-gateway
+    ports:
+      - '127.0.0.1:3001:3001' # bara din egen dator
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:3001/us/en || exit 1']
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  db_data: # deklarerar volymen som tjänsten använder
+  storage_data: # Spree:s uppladdade filer

@@ -1,0 +1,19 @@
+{
+  "name": "spree-qa-automation",
+  "version": "1.0.0",
+  "description": "Automatiserade API- och UI-tester mot Spree i Docker, med Playwright och TypeScript",
+  "scripts": {
+    "env:setup": "node docker/setup.mjs",
+    "env:up": "docker compose -f docker/docker-compose.yml up -d --wait",
+    "env:stop": "docker compose -f docker/docker-compose.yml stop",
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  },
+  "private": true
+}

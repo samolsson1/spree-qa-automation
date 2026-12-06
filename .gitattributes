@@ -1,0 +1,7 @@
+# Alla textfiler lagras med LF (Linux-radslut) i repot, så att samma filer fungerar i Windows, Linux och CI.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
