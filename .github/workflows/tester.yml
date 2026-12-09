@@ -12,6 +12,10 @@ on:
         description: Skapa issues för röda tester (som nattkörningen gör)
         type: boolean
         default: false
+      varv:
+        description: Hur många gånger varje test körs (nattkörningen kör 5, för att hitta instabila tester)
+        type: number
+        default: 1
   schedule:
     # Nattkörning varje natt 02:17 UTC (03:17 svensk vintertid). Cron-fälten: minut, timme, dag, månad, veckodag.
     # Inte på hel timme: då startar väldigt många arbetsflöden på GitHub samtidigt och körningen kan bli försenad.
@@ -80,7 +84,7 @@ jobs:
       - name: Kör testerna
         # Fäller inte jobbet här: steget Bedöm avgör, så att tester i karantän (@karantän) kan vara röda utan att fälla.
         continue-on-error: true
-        run: npx playwright test --repeat-each=${{ github.event_name == 'schedule' && 5 || 1 }}
+        run: npx playwright test --repeat-each=${{ github.event_name == 'schedule' && 5 || inputs.varv || 1 }}
 
       - name: Bedöm resultatet (röda tester utanför karantän fäller körningen)
         if: ${{ !cancelled() }}

@@ -22,7 +22,9 @@ export default defineConfig({
   // Högst 4 tester samtidigt. Spree kör en Puma-server med 3 trådar, alltså 3 anrop åt gången. Uppmätt 2026-12-06,
   // varje test 5 gånger: med standard (halva kärnorna, 10 på den här datorn) föll 7–8 av 115 på tid, med 4 föll 0 av 115.
   // Fler samtidiga tester mätte alltså serverns kö, inte testernas stabilitet.
-  workers: 4,
+  // I CI bara 2: GitHubs maskin för privata repon har 2 kärnor, som också kör Spree, Postgres och butiken. Nattkörning #24
+  // (2026-12-07): med 4 föll UI-01 och tre köp blev flaky när webbläsaren fick vänta 10 s på CPU (servern svarade på 1 s).
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI, // i CI: stoppa om någon glömt test.only (som annars hoppar över alla andra)
   retries: process.env.CI ? 1 : 0, // lokalt inga omförsök: vi vill se fel direkt
   // Kontroller väntar upp till 10 s (standard är 5 s). Uppmätt 2026-12-06: admin-inloggningen tog ibland över 5 s
