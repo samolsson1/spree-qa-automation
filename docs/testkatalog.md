@@ -27,16 +27,17 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 
 ## Kundvagn (API)
 
-| ID     | Fall                                                  | Risk | Teknik     | Status |
-| ------ | ----------------------------------------------------- | ---- | ---------- | ------ |
-| API-07 | En ny kundvagn är tom och i USD                       | M    | Flöde      | ✅     |
-| API-08 | Två varor ger rätt total                              | H    | Flöde      | ✅     |
-| API-09 | Kundvagnen kan inte läsas utan sin token (403)        | H    | Åtkomst    | ✅     |
-| API-10 | En annan kunds token kan varken läsa eller ändra      | H    | Åtkomst    | ✅     |
-| API-11 | Antal 0 eller negativt nekas                          | H    | Gränsvärde | 📋     |
-| API-12 | Fler än som finns i lager nekas                       | M    | Gränsvärde | 📋     |
-| API-13 | Ändra antal och ta bort en rad räknar om totalen      | M    | Flöde      | 📋     |
-| API-14 | Admin-API:t lämnar inte ut data utan inloggning (401) | H    | Åtkomst    | 📋     |
+| ID     | Fall                                                   | Risk | Teknik     | Status |
+| ------ | ------------------------------------------------------ | ---- | ---------- | ------ |
+| API-07 | En ny kundvagn är tom och i USD                        | M    | Flöde      | ✅     |
+| API-08 | Två varor ger rätt total                               | H    | Flöde      | ✅     |
+| API-09 | Kundvagnen kan inte läsas utan sin token (403)         | H    | Åtkomst    | ✅     |
+| API-10 | En annan kunds token kan varken läsa eller ändra       | H    | Åtkomst    | ✅     |
+| API-11 | Antal 0 eller negativt nekas                           | H    | Gränsvärde | 📋     |
+| API-12 | Fler än som finns i lager nekas                        | M    | Gränsvärde | 📋     |
+| API-13 | Ändra antal och ta bort en rad räknar om totalen       | M    | Flöde      | 📋     |
+| API-14 | Admin-API:t lämnar inte ut data utan inloggning (401)  | H    | Åtkomst    | 📋     |
+| API-15 | E-post utan toppdomän nekas vid registrering (bugg #3) | M    | Negativt   | ✅     |
 
 ## Sök (butiken)
 
@@ -66,6 +67,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | BUT-11 | Fel lösenord vid kundinloggning nekas          | M    | Negativt | ✅     |
 | BUT-12 | En e-post som redan finns kan inte registreras | M    | Negativt | 📋     |
 | BUT-13 | En utloggad besökare når inte orderhistoriken  | H    | Åtkomst  | ✅     |
+| BUT-14 | En e-post utan toppdomän nekas (känd bugg #3)  | M    | Negativt | ✅     |
 
 ## Admin
 
