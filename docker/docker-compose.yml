@@ -63,7 +63,7 @@ services:
       # BIND_IP: 127.0.0.1 som standard (bara din dator). CI sätter 0.0.0.0, eftersom butikens container i Linux
       # annars inte når Spree via media.spree.localhost. CI-maskinen raderas efter körningen.
       # Port 4000 på din dator, så den inte krockar med andra lokala tjänster på 3000. Bunden till 127.0.0.1:
-      # bara din egen dator når den, inte andra på kontorets nätverk.
+      # bara din egen dator når den, inte andra på samma nätverk.
       - '${BIND_IP:-127.0.0.1}:4000:3000'
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:3000/up || exit 1']

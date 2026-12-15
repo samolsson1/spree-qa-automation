@@ -6,6 +6,10 @@ My portfolio project in test automation. It tests the open-source e-commerce pla
 
 The whole shop runs in Docker and is rebuilt from scratch on every CI run, so the tests always start from the same state. Every night each test runs five times to catch unstable tests, and a failing test opens a GitHub issue by itself. The project is built step by step, and what is missing is listed at the end.
 
+![A guest buys a kettle: search, cart, checkout, order confirmation and e-mail](docs/images/checkout.gif)
+
+_The checkout flow that BUT-01, BUT-02 and BUT-07 test, from search to the confirmation e-mail._
+
 ## 🚀 Tech and architecture
 
 - **Test framework:** Playwright Test, for both API and browser tests
@@ -45,6 +49,7 @@ The tests are split into three Playwright projects, one per layer. Each has its 
 ├── tests/api/           API tests: health, products, cart
 ├── tests/ui/admin/      Admin tests: login
 ├── tests/ui/butik/      Storefront tests: search, checkout, account
+├── tests/support/       Shared test data helpers
 ├── docker/              The environment: compose file and setup.mjs, which builds and checks everything
 ├── storefront/          Spree's Next.js storefront (MIT, see NOTICE.md)
 ├── scripts/             Small CI helpers: bug reports, quarantine, test catalog, summary
@@ -66,7 +71,7 @@ Test names and code comments are in Swedish, my working language.
 | API-09–10      | API             | A missing cart token, or another customer's token, is refused                                                                |
 | UI-01–02       | Admin           | Login works, a wrong password is refused                                                                                     |
 | UI-04          | Admin           | A visitor who is not logged in is sent to the login page                                                                     |
-| UI-03          | Admin           | Practice test of the four kinds of checks: visible, text, value and snapshot                                                 |
+| UI-03          | Admin           | After a failed login the form is still there and the e-mail is still filled in                                               |
 | BUT-01         | Storefront      | Search, add to cart, the cart shows the right price                                                                          |
 | BUT-02         | Storefront      | A full guest checkout, all the way to the order confirmation                                                                 |
 | BUT-07         | Storefront      | The order confirmation e-mail arrives (checked via the Mailpit API) with the right order number                              |
@@ -181,7 +186,7 @@ I use an AI assistant (Claude) in this project, the way I would use it at work.
 
 - Only Chromium, not Firefox or WebKit
 - Payment uses Spree's built-in Check method, not a real payment provider
-- No page objects yet, they come when tests start to repeat themselves
+- Page objects exist only where several tests share the same steps (login and registration), not for every page
 - Next up: saved login between tests, accessibility tests (axe), a small load test (k6) and a typed API client
 
 ## 📄 License and credits

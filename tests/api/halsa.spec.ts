@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-// API-01: det enklaste möjliga testet. Svarar Spree överhuvudtaget?
-// `request` är Playwrights API-klient: den skickar HTTP-anrop direkt, utan webbläsare (snabbt).
+// Faller det här testet är det miljön som är nere, inte en enskild funktion.
 test('API-01 Spree svarar på hälsokontrollen', async ({ request }) => {
-  const svar = await request.get('/up'); // baseURL + /up = http://localhost:4000/up
+  const svar = await request.get('/up');
 
-  expect(svar.status()).toBe(200); // kontrollen: utan den testar testet ingenting
+  expect(svar.status(), 'hälsokontrollens status').toBe(200);
 });

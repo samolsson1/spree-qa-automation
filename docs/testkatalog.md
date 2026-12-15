@@ -71,13 +71,13 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 
 ## Admin
 
-| ID    | Fall                                               | Risk | Teknik   | Status |
-| ----- | -------------------------------------------------- | ---- | -------- | ------ |
-| UI-01 | Admin kan logga in                                 | H    | Flöde    | ✅     |
-| UI-02 | Fel lösenord nekas                                 | H    | Negativt | ✅     |
-| UI-03 | Övning: de fyra kontrolltyperna vid fel inloggning | L    | Övning   | ✅     |
-| UI-04 | En utloggad besökare når inte adminsidorna         | H    | Åtkomst  | ✅     |
-| UI-05 | En kund (inte admin) når inte adminsidorna         | H    | Åtkomst  | 📋     |
+| ID    | Fall                                             | Risk | Teknik   | Status |
+| ----- | ------------------------------------------------ | ---- | -------- | ------ |
+| UI-01 | Admin kan logga in                               | H    | Flöde    | ✅     |
+| UI-02 | Fel lösenord nekas                               | H    | Negativt | ✅     |
+| UI-03 | Formuläret är kvar och ifyllt efter fel lösenord | L    | Negativt | ✅     |
+| UI-04 | En utloggad besökare når inte adminsidorna       | H    | Åtkomst  | ✅     |
+| UI-05 | En kund (inte admin) når inte adminsidorna       | H    | Åtkomst  | 📋     |
 
 ## Icke-funktionellt
 
