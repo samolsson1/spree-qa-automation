@@ -84,7 +84,7 @@ Test names and code comments are in Swedish, my working language.
 
 25 tests in total. What is planned and why is in the [test catalog](docs/testkatalog.md), and `npm run katalog` fails if the catalog and the tests disagree.
 
-The two known-bug tests are marked `test.fail`: they count as passed while the bug exists, and turn red the day it is fixed. Whether such an address should be refused is a judgement call, and the issue explains my reasoning.
+The known bug is **one bug covered by two tests**: API-15 checks the API, and BUT-14 checks what the customer sees. Both are marked `test.fail`: they count as passed while the bug exists, and turn red the day it is fixed. Whether such an address should be refused is a judgement call, and the issue explains my reasoning.
 
 ## 🛠️ Getting started
 
