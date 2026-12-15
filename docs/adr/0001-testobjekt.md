@@ -1,6 +1,6 @@
-# ADR 0001: Testobjekt för portföljen (utkast)
+# ADR 0001: Testobjekt för portföljen
 
-Status: **föreslaget, go för Spree** (spike 2026-11-25 och 2026-11-27). Kopieras till det nya repot som `docs/adr/0001-testobjekt.md`.
+Status: **beslutat** (spike 2026-11-25 och 2026-11-27).
 
 ## Sammanhang
 
@@ -44,6 +44,6 @@ Kandidater (research 2026-11-25): Spree, Medusa (reserv), Saleor (GraphQL), Syli
 - **Fråga att utreda:** en order betald med Check fick betalstatus `paid` direkt ("charge at checkout"). Avsikt eller bugg? Obevisat.
 - **Fråga att utreda:** kassan godtog e-posten `playwright@example.ocm` (stavfel i toppdomänen). Rimligt beteende, men ett bra gränsfall för validering.
 
-## Obevisat
+## Obevisat när beslutet togs
 
 Stabilitet över många körningar, att butikens lokatorer är stabila, hur lång tid hela uppsättningen tar i en tom GitHub-runner, och om bilder och jobbkön stör testerna.

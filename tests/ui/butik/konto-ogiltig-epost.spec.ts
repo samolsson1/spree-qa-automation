@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-// Känd bugg #3, sedd som kunden ser den: registreringen godtar en e-post utan toppdomän.
+// Känd bugg #1, sedd som kunden ser den: registreringen godtar en e-post utan toppdomän.
 // Stegen är samma som i den inspelade BUT-04 (konto-fel-losenord.spec.ts). Om test.fail: se API-15.
 test(
   'BUT-14 registrering i butiken nekas för en e-post utan toppdomän',
-  { annotation: { type: 'issue', description: 'https://github.com/samolsson1/Automation-playwright-docker/issues/3' } },
+  { annotation: { type: 'issue', description: 'https://github.com/samolsson1/spree-qa-automation/issues/1' } },
   async ({ page }) => {
-    test.fail(true, 'Känd bugg #3: e-post utan toppdomän godtas');
+    test.fail(true, 'Känd bugg #1: e-post utan toppdomän godtas');
     const epost = `kund-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example`; // med flit ingen ".com"
 
     await page.goto('/us/en/account/register');

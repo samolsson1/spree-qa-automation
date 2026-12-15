@@ -37,7 +37,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | API-12 | Fler än som finns i lager nekas                        | M    | Gränsvärde | 📋     |
 | API-13 | Ändra antal och ta bort en rad räknar om totalen       | M    | Flöde      | 📋     |
 | API-14 | Admin-API:t lämnar inte ut data utan inloggning (401)  | H    | Åtkomst    | 📋     |
-| API-15 | E-post utan toppdomän nekas vid registrering (bugg #3) | M    | Negativt   | ✅     |
+| API-15 | E-post utan toppdomän nekas vid registrering (bugg #1) | M    | Negativt   | ✅     |
 
 ## Sök (butiken)
 
@@ -67,7 +67,7 @@ Kartan över vad som **borde** testas, och vad som faktiskt är testat. Testerna
 | BUT-11 | Fel lösenord vid kundinloggning nekas          | M    | Negativt | ✅     |
 | BUT-12 | En e-post som redan finns kan inte registreras | M    | Negativt | 📋     |
 | BUT-13 | En utloggad besökare når inte orderhistoriken  | H    | Åtkomst  | ✅     |
-| BUT-14 | En e-post utan toppdomän nekas (känd bugg #3)  | M    | Negativt | ✅     |
+| BUT-14 | En e-post utan toppdomän nekas (känd bugg #1)  | M    | Negativt | ✅     |
 
 ## Admin
 

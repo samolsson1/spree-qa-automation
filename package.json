@@ -1,7 +1,8 @@
 {
   "name": "spree-qa-automation",
   "version": "1.0.0",
-  "description": "Automatiserade API- och UI-tester mot Spree i Docker, med Playwright och TypeScript",
+  "description": "API and E2E tests for the Spree e-commerce platform in Docker, with Playwright and TypeScript",
+  "license": "MIT",
   "scripts": {
     "env:setup": "node docker/setup.mjs",
     "env:up": "docker compose -f docker/docker-compose.yml up -d --wait",
